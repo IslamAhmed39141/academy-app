@@ -1,0 +1,53 @@
+.kpi-card {
+  background: var(--card-bg, #fff);
+  border-radius: var(--radius, 8px);
+  padding: var(--padding, 16px);
+  min-width: 140px;
+  text-align: center;
+  box-shadow: var(--shadow, 0 2px 4px rgba(0,0,0,0.1));
+  transition: var(--transition, all 0.2s ease);
+}
+
+.kpi-card:hover {
+  transform: var(--transform, translateY(-2px));
+  box-shadow: var(--shadow-hover, 0 4px 8px rgba(0,0,0,0.15));
+}
+
+.kpi-title {
+  font-size: var(--kpi-title-size, 0.875rem);
+  font-weight: 500;
+  color: var(--kpi-title-color, #666);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.kpi-value {
+  font-size: var(--kpi-value-size, 2rem);
+  font-weight: 700;
+  color: var(--kpi-value-color, #1e3a5f);
+  margin-bottom: 4px;
+}
+
+.kpi-trend {
+  font-size: 0.875rem;
+  margin-top: 4px;
+}
+
+.kpi-trend[aria-hidden="true"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.kpi-subtitle {
+  font-size: 0.75rem;
+  color: var(--kpi-subtitle-color, #888);
+  margin-top: 4px;
+}

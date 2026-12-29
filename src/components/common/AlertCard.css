@@ -1,0 +1,22 @@
+.alert-card {
+  background: var(--alert-card-bg, #fff8f8);
+  border-radius: var(--radius, 8px);
+  padding: var(--padding, 16px);
+  margin: var(--margin, 8px 0);
+  border-left: 3px solid var(--alert-card-border, #e53e3e);
+}
+
+.alert-card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--alert-card-title-color, #e53e3e);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.alert-card-title svg {
+  width: 14px;
+  height: 14px;
+}

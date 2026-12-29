@@ -1,0 +1,14 @@
+import './Select.css'
+
+export default function Select({ value, onChange, children, ...props }) {
+  return (
+    <select
+      value={value}
+      onChange={onChange}
+      className="select"
+      {...props}
+    >
+      {children}
+    </select>
+  )
+}
