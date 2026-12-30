@@ -26,9 +26,18 @@ export default function ReportsPage() {
     endDate: ''
   })
   const [showFilters, setShowFilters] = useState(false)
+  const [appliedFilter, setAppliedFilter] = useState({ startDate: '', endDate: '' })
+  const filteredPayments = data.payments.filter((payment) => {
+    const paymentDate = new Date(payment.paymentDate || payment.date)
+    if (Number.isNaN(paymentDate.getTime())) return false
+    const afterStart = !appliedFilter.startDate || paymentDate >= new Date(`${appliedFilter.startDate}T00:00:00`)
+    const beforeEnd = !appliedFilter.endDate || paymentDate <= new Date(`${appliedFilter.endDate}T23:59:59`)
+    return afterStart && beforeEnd
+  })
 
   const handleApplyFilters = (e) => {
     e.preventDefault()
+    setAppliedFilter(form)
     setShowFilters(false)
   }
 
@@ -36,13 +45,18 @@ export default function ReportsPage() {
     <section className="reports-page">
       <div className="reports-container">
         <h1>Reports</h1>
+        <div className="toolbar">
+          <Button type="button" onClick={() => setShowFilters(true)}>
+            Filter Report
+          </Button>
+        </div>
 
         {/* Filters */}
         {showFilters && (
           <div className="form-overlay">
             <div className="form-card">
               <h2>Filter Report</h2>
-              <form>
+              <form onSubmit={handleApplyFilters}>
                 <Input
                   type="date"
                   placeholder="Start Date"
@@ -212,7 +226,7 @@ export default function ReportsPage() {
               </tr>
             </thead>
             <tbody>
-              {data.payments
+              {[...filteredPayments]
                 .sort((a, b) => new Date(b.paymentDate || b.date) - new Date(a.paymentDate || a.date))
                 .slice(0, 5)
                 .map((payment) => (

@@ -12,6 +12,7 @@ export default function Dashboard() {
   return (
     <section className="dashboard-page">
       <div className="dashboard-container">
+        <h1>Dashboard</h1>
         {/* KPI Grid - Row of 6 cards */}
         <div className="kpi-grid">
           <KPICard

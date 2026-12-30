@@ -86,10 +86,10 @@ function Header({ isMobile, setSidebarOpen, locale, toggleLanguage }) {
           type="button"
           className="language-toggle"
           onClick={toggleLanguage}
-          aria-label={locale === 'en' ? 'Switch language to Arabic' : 'Switch language to English'}
-          title={locale === 'en' ? 'Switch language to Arabic' : 'Switch language to English'}
+          aria-label={locale === 'en' ? 'Switch language to Arabic' : 'التبديل إلى الإنجليزية'}
+          title={locale === 'en' ? 'Switch language to Arabic' : 'التبديل إلى الإنجليزية'}
         >
-          {locale === 'en' ? 'العربية' : 'English'}
+          {locale === 'en' ? 'Arabic' : 'الإنجليزية'}
         </button>
 
         {/* Notification Bell */}
