@@ -3,14 +3,10 @@ import { useData } from '../hooks/useData'
 import {
   getMonthlyReport, getDashboardStats, calculateDueByToday, calculateBalance, formatCurrency
 } from '../data/academyData'
-import {
-  Card, Table,
-  Button, Input, Select,
-  Badge
-} from '../components/common'
+import { Table, Button, Input } from '../components/common'
 
 export default function ReportsPage() {
-  const { data, setData } = useData()
+  const { data } = useData()
 
   const stats = getDashboardStats(data)
   const monthlyReport = getMonthlyReport()

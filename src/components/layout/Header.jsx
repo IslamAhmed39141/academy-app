@@ -8,14 +8,8 @@ const notifications = [
   { id: 'NTF-004', title: 'Session Cancelled', message: 'Friday goalkeeping training cancelled', time: 'Yesterday', read: false },
 ]
 
-const userProfile = {
-  name: 'Admin',
-  email: 'admin@academy.com',
-  role: 'Administrator',
-}
-
 function Header({ isMobile, setSidebarOpen, locale, toggleLanguage }) {
-  const [notificationsCount, setNotificationsCount] = useState(
+  const [notificationsCount] = useState(
     notifications.filter(n => !n.read).length
   )
   const [showDropdown, setShowDropdown] = useState(false)

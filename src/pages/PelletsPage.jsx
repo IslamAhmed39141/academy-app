@@ -4,7 +4,7 @@ import {
   generateId
 } from '../data/academyData'
 import {
-  Card, Table,
+  Table,
   Button, Input, Select,
   Badge, Alert
 } from '../components/common'
@@ -13,7 +13,6 @@ import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 export default function PelletsPage() {
   const { data, setData } = useData()
 
-  const students = data.students
   const [form, setForm] = useState({
     itemName: '',
     quantity: '1',

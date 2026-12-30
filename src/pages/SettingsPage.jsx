@@ -1,13 +1,6 @@
 import { useState } from 'react'
 import { useData } from '../hooks/useData'
-import {
-  generateId
-} from '../data/academyData'
-import {
-  Card, Table,
-  Button, Input, Select,
-  Badge
-} from '../components/common'
+import { Button, Input, Select } from '../components/common'
 
 export default function SettingsPage() {
   const { data, setData } = useData()

@@ -4,9 +4,8 @@ import {
   generateId
 } from '../data/academyData'
 import {
-  Card, Table,
+  Table,
   Button, Input, Select,
-  Badge
 } from '../components/common'
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 

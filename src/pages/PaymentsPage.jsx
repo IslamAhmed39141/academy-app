@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useData } from '../hooks/useData'
 import {
-  calculatePaymentStatus, calculateBalance,
   generateId, formatCurrency
 } from '../data/academyData'
 import {
-  Card, Table,
+  Table,
   Button, Input, Select,
-  Badge, Alert
+  Badge
 } from '../components/common'
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 
