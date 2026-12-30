@@ -213,7 +213,7 @@ export default function Dashboard() {
                         <span>{data.students.find((s) => s.id === payment.studentId)?.name || '—'}</span>
                       </td>
                       <td>
-                        <span>$ {payment.amount.toLocaleString()}</span>
+                        <span>{formatCurrency(payment.amount, data.settings?.currency)}</span>
                       </td>
                       <td>
                         <span>{new Date(payment.date).toLocaleDateString()}</span>
