@@ -14,7 +14,7 @@ const userProfile = {
   role: 'Administrator',
 }
 
-function Header({ isMobile, setSidebarOpen }) {
+function Header({ isMobile, setSidebarOpen, locale, toggleLanguage }) {
   const [notificationsCount, setNotificationsCount] = useState(
     notifications.filter(n => !n.read).length
   )
@@ -81,6 +81,16 @@ function Header({ isMobile, setSidebarOpen }) {
         <nav className="header-nav">
           {/* This would contain desktop nav links */}
         </nav>
+
+        <button
+          type="button"
+          className="language-toggle"
+          onClick={toggleLanguage}
+          aria-label={locale === 'en' ? 'Switch language to Arabic' : 'Switch language to English'}
+          title={locale === 'en' ? 'Switch language to Arabic' : 'Switch language to English'}
+        >
+          {locale === 'en' ? 'العربية' : 'English'}
+        </button>
 
         {/* Notification Bell */}
         <div

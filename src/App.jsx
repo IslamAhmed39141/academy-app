@@ -11,26 +11,31 @@ import IncidentsPage from './pages/IncidentsPage'
 import LeadsPage from './pages/LeadsPage'
 import ReportsPage from './pages/ReportsPage'
 import SettingsPage from './pages/SettingsPage'
+import { LanguageProvider } from './i18n'
 
 function App() {
   return (
-    <Router>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="students" element={<StudentsPage />} />
-          <Route path="payments" element={<PaymentsPage />} />
-          <Route path="schedule" element={<SchedulePage />} />
-          <Route path="attendance" element={<AttendancePage />} />
-          <Route path="pellets" element={<PelletsPage />} />
-          <Route path="expenses" element={<ExpensesPage />} />
-          <Route path="incidents" element={<IncidentsPage />} />
-          <Route path="leads" element={<LeadsPage />} />
-          <Route path="reports" element={<ReportsPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-        </Routes>
-      </Layout>
-    </Router>
+    <LanguageProvider>
+      {({ locale, toggleLanguage }) => (
+        <Router>
+          <Layout locale={locale} toggleLanguage={toggleLanguage}>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="students" element={<StudentsPage />} />
+              <Route path="payments" element={<PaymentsPage />} />
+              <Route path="schedule" element={<SchedulePage />} />
+              <Route path="attendance" element={<AttendancePage />} />
+              <Route path="pellets" element={<PelletsPage />} />
+              <Route path="expenses" element={<ExpensesPage />} />
+              <Route path="incidents" element={<IncidentsPage />} />
+              <Route path="leads" element={<LeadsPage />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+            </Routes>
+          </Layout>
+        </Router>
+      )}
+    </LanguageProvider>
   )
 }
 

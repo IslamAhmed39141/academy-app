@@ -5,7 +5,7 @@ import Header from './Header'
 
 const BREAKPOINT = 1024
 
-function Layout({ children }) {
+function Layout({ children, locale, toggleLanguage }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(window.innerWidth < BREAKPOINT)
   const navigate = useNavigate()
@@ -18,7 +18,7 @@ function Layout({ children }) {
 
   return (
     <div className="layout-container">
-      <Header isMobile={isMobile} setSidebarOpen={setSidebarOpen} />
+      <Header isMobile={isMobile} setSidebarOpen={setSidebarOpen} locale={locale} toggleLanguage={toggleLanguage} />
       {isMobile && sidebarOpen && (
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
       )}
