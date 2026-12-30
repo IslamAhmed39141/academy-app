@@ -1,4 +1,4 @@
-import { cloneElement, useId, useMemo, useState } from 'react'
+import { Children, cloneElement, useId, useMemo, useState } from 'react'
 
 function getText(node) {
   if (node == null || typeof node === 'boolean') return ''
@@ -9,17 +9,12 @@ function getText(node) {
 
 function filterBody(node, query) {
   if (!node || typeof node !== 'object' || !node.props?.children) return node
-  if (node.type === 'tbody') {
-    const rows = (Array.isArray(node.props.children) ? node.props.children : [node.props.children])
-      .filter((row) => !query || getText(row).toLocaleLowerCase().includes(query))
-    return cloneElement(node, {}, rows.length ? rows : (
-      <tr><td className="table-empty" colSpan="100">No matching records</td></tr>
-    ))
-  }
-  if (Array.isArray(node.props.children)) {
-    return cloneElement(node, {}, node.props.children.map((child) => filterBody(child, query)))
-  }
-  return cloneElement(node, {}, filterBody(node.props.children, query))
+  if (node.type !== 'tbody') return node
+  const rows = (Array.isArray(node.props.children) ? node.props.children : [node.props.children])
+    .filter((row) => !query || getText(row).toLocaleLowerCase().includes(query))
+  return cloneElement(node, {}, rows.length ? rows : (
+    <tr><td className="table-empty" colSpan="100">No matching records</td></tr>
+  ))
 }
 
 export default function Table({ children, searchable = true, label = 'Search records' }) {
@@ -27,7 +22,7 @@ export default function Table({ children, searchable = true, label = 'Search rec
   const searchId = `table-search-${useId().replace(/:/g, '')}`
   const query = search.trim().toLocaleLowerCase()
   const filteredChildren = useMemo(() => {
-    const nodes = Array.isArray(children) ? children : [children]
+    const nodes = Children.toArray(children)
     return nodes.map((child, index) => {
       const filtered = filterBody(child, query)
       return filtered?.type ? cloneElement(filtered, { key: filtered.key ?? `table-child-${index}` }) : filtered
