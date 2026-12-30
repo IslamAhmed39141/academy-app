@@ -28,7 +28,10 @@ export default function Table({ children, searchable = true, label = 'Search rec
   const query = search.trim().toLocaleLowerCase()
   const filteredChildren = useMemo(() => {
     const nodes = Array.isArray(children) ? children : [children]
-    return nodes.map((child) => filterBody(child, query))
+    return nodes.map((child, index) => {
+      const filtered = filterBody(child, query)
+      return filtered?.type ? cloneElement(filtered, { key: filtered.key ?? `table-child-${index}` }) : filtered
+    })
   }, [children, query])
 
   return (

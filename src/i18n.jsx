@@ -22,6 +22,12 @@ const translations = {
   'Search records': 'ابحث في السجلات', 'Search records...': 'ابحث في السجلات...', Search: 'بحث', records: 'السجلات', 'No matching records': 'لا توجد سجلات مطابقة', 'Clear search': 'مسح البحث', Clear: 'مسح',
   'Confirm deletion': 'تأكيد الحذف', 'This record will be removed from this browser.': 'سيتم حذف هذا السجل من هذا المتصفح.',
   'Download Data Backup': 'تنزيل نسخة احتياطية من البيانات', 'Edit Settings': 'تعديل الإعدادات', 'Save Settings': 'حفظ الإعدادات', Reset: 'إعادة ضبط', 'Yes, Reset': 'نعم، أعد الضبط', 'Not configured': 'غير مُعد', Currency: 'العملة', Contact: 'جهة الاتصال',
+  'Pending Memberships': 'العضويات المعلقة', 'No pending memberships': 'لا توجد عضويات معلقة',
+  'No overdue payments': 'لا توجد مدفوعات متأخرة', 'No minors without a guardian': 'لا يوجد قاصرون دون ولي أمر',
+  'Waiver tracking is not configured': 'متابعة الإقرارات غير مفعلة', 'Review student records': 'راجع سجلات الطلاب',
+  'No leads need follow-up': 'لا يوجد عملاء يحتاجون متابعة', 'No unresolved incidents': 'لا توجد حوادث غير محلولة',
+  'Export Payments CSV': 'تصدير المدفوعات CSV', 'Standard Monthly Price': 'السعر الشهري للباقة العادية',
+  'Premium Monthly Price': 'السعر الشهري للباقة المميزة', 'Trial Monthly Price': 'السعر الشهري للتجربة',
 }
 
 const attrNames = ['placeholder', 'title', 'aria-label']
