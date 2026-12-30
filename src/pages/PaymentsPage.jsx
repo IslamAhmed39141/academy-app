@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { useData } from '../hooks/useData'
 import {
   calculatePaymentStatus, calculateBalance,
-  generateId
+  generateId, formatCurrency
 } from '../data/academyData'
 import {
   Card, Table,
   Button, Input, Select,
   Badge, Alert
 } from '../components/common'
+import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 
 export default function PaymentsPage() {
   const { data, setData } = useData()
@@ -94,11 +95,11 @@ export default function PaymentsPage() {
   // Calculate totals
   const totalCollected = data.payments
     .filter(p => p.status === 'Paid')
-    .reduce((sum, p) => sum + parseFloat(p.amount) || 0, 0)
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
 
   const totalPending = data.payments
     .filter(p => p.status === 'Pending')
-    .reduce((sum, p) => sum + parseFloat(p.amount) || 0, 0)
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
 
   return (
     <section className="payments-page">
@@ -197,13 +198,13 @@ export default function PaymentsPage() {
                 <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
                 </svg>
-                <span>{totalCollected.toLocaleString()} EGP</span>
+                <span>{formatCurrency(totalCollected, data.settings?.currency)}</span>
               </div>
               <div className="total-item">
                 <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path d="M13 2L3 6V14a6 6 0 0 0 6 6h6a6 6 0 0 0 6-2V6l-7-4z"></path>
                 </svg>
-                <span>{totalPending.toLocaleString()} EGP Pending</span>
+                <span>{formatCurrency(totalPending, data.settings?.currency)} Pending</span>
               </div>
             </div>
           )}
@@ -230,7 +231,7 @@ export default function PaymentsPage() {
                     <span>{students.find(s => s.id === payment.studentId)?.name || 'N/A'}</span>
                   </td>
                   <td>
-                    <span>{payment.amount} EGP</span>
+                    <span>{formatCurrency(payment.amount, data.settings?.currency)}</span>
                   </td>
                   <td>
                     <span>{new Date(payment.paymentDate || payment.date).toLocaleDateString()}</span>
@@ -274,6 +275,12 @@ export default function PaymentsPage() {
           </Table>
         </div>
       </div>
+        <ConfirmDialog
+          open={showDeleteConfirm}
+          message="This record will be removed from this browser."
+          onConfirm={confirmDelete}
+          onCancel={() => { setShowDeleteConfirm(false); setDeleteId(null) }}
+        />
     </section>
   )
 }

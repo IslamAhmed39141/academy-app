@@ -19,6 +19,9 @@ const translations = {
   'Trial Session': 'حصة تجريبية', 'Student / Enrolled': 'الطالب / المسجلون', 'Day / Date': 'اليوم / التاريخ', 'Time / Duration': 'الوقت / المدة', 'Topic / Location': 'الموضوع / الموقع', 'Session': 'الحصة', 'Pellets Earned': 'المكافآت المكتسبة', 'Amount Paid': 'المبلغ المدفوع', 'Amount Due': 'المبلغ المستحق', 'Current Stock': 'المخزون الحالي', 'Total Expenses': 'إجمالي المصروفات', 'Expense Category': 'فئة المصروف',
   'Facility': 'المرافق', Equipment: 'المعدات', 'Other': 'أخرى', kg: 'كجم', units: 'وحدة',
   'Switch language to Arabic': 'التبديل إلى العربية', 'Switch language to English': 'التبديل إلى الإنجليزية',
+  'Search records': 'ابحث في السجلات', 'Search records...': 'ابحث في السجلات...', Search: 'بحث', records: 'السجلات', 'No matching records': 'لا توجد سجلات مطابقة', 'Clear search': 'مسح البحث', Clear: 'مسح',
+  'Confirm deletion': 'تأكيد الحذف', 'This record will be removed from this browser.': 'سيتم حذف هذا السجل من هذا المتصفح.',
+  'Download Data Backup': 'تنزيل نسخة احتياطية من البيانات', 'Edit Settings': 'تعديل الإعدادات', 'Save Settings': 'حفظ الإعدادات', Reset: 'إعادة ضبط', 'Yes, Reset': 'نعم، أعد الضبط', 'Not configured': 'غير مُعد', Currency: 'العملة', Contact: 'جهة الاتصال',
 }
 
 const attrNames = ['placeholder', 'title', 'aria-label']

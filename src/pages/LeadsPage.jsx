@@ -8,6 +8,7 @@ import {
   Button, Input, Select,
   Badge
 } from '../components/common'
+import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 
 export default function LeadsPage() {
   const { data, setData } = useData()
@@ -259,6 +260,12 @@ export default function LeadsPage() {
           </Table>
         </div>
       </div>
+        <ConfirmDialog
+          open={showDeleteConfirm}
+          message="This record will be removed from this browser."
+          onConfirm={confirmDelete}
+          onCancel={() => { setShowDeleteConfirm(false); setDeleteId(null) }}
+        />
     </section>
   )
 }

@@ -1,12 +1,16 @@
 import { useData } from '../hooks/useData'
-import { getDashboardStats } from '../data/academyData'
+import { getDashboardStats, formatCurrency } from '../data/academyData'
 import KPICard from '../components/common/KPICard'
-import AlertCard from '../components/common/AlertCard'
 import { Card, Table } from '../components/common'
 
 export default function Dashboard() {
   const { data } = useData()
   const stats = getDashboardStats(data)
+  const pendingMemberships = data.students.filter((student) => student.membershipStatus === 'Pending')
+  const overduePayments = data.payments.filter((payment) => payment.status === 'Overdue')
+  const minorsWithoutGuardian = data.students.filter((student) => Number(student.age) < 18 && !student.guardianName?.trim())
+  const followUpLeads = data.leads.filter((lead) => ['New', 'Pending', 'Follow-up'].includes(lead.status))
+  const unresolvedIncidents = data.incidents.filter((incident) => incident.status !== 'Resolved')
 
 
   return (
@@ -24,14 +28,14 @@ export default function Dashboard() {
           />
           <KPICard
             title="Total Collected"
-            value={('$' + stats.totalCollected.toLocaleString())}
+            value={formatCurrency(stats.totalCollected, data.settings?.currency)}
             trend={stats.netRevenue >= 0 ? '▲' : '▼'}
             color="success"
-            subtitle={`vs $${Math.abs(stats.netRevenue).toLocaleString()} net`}
+            subtitle={`Net revenue: ${formatCurrency(stats.netRevenue, data.settings?.currency)}`}
           />
           <KPICard
             title="Total Pending"
-            value={('$' + stats.totalPending.toLocaleString())}
+            value={formatCurrency(stats.totalPending, data.settings?.currency)}
             trend="▼"
             color="warning"
             subtitle={stats.attendanceRate > 0 ? `${stats.attendanceRate}% attendance` : '—'}
@@ -45,10 +49,10 @@ export default function Dashboard() {
           />
           <KPICard
             title="Net Revenue"
-            value={`$${stats.netRevenue.toLocaleString()}`}
+            value={formatCurrency(stats.netRevenue, data.settings?.currency)}
             trend={stats.netRevenue >= 0 ? '▲' : '▼'}
             color="secondary"
-            subtitle={`Expenses: $${stats.totalExpenses.toLocaleString()}`}
+            subtitle={`Expenses: ${formatCurrency(stats.totalExpenses, data.settings?.currency)}`}
           />
           <KPICard
             title="Pellet Stock"
@@ -67,61 +71,59 @@ export default function Dashboard() {
           <div className="alerts-grid">
             {/* Renewal Alerts Card */}
             <Card className="alert-card renewal">
-              <h3>Renewal Alerts</h3>
+              <h3>Pending Memberships</h3>
               <ul>
-                {/* In a full implementation, we'd filter students with upcoming renewals */}
-                <li>Sara Mohamed - Premium package expires soon</li>
-                <li>Mohamed Ali - Pending status - follow up</li>
+                {pendingMemberships.length ? pendingMemberships.map((student) => <li key={student.id}>{student.name} - {student.membershipStatus}</li>) : <li>No pending memberships</li>}
               </ul>
-              <p className="alert-count">2 students need renewal</p>
+              <p className="alert-count">{pendingMemberships.length} pending</p>
             </Card>
 
             {/* Overdue Payments Card */}
             <Card className="alert-card overdue">
               <h3>Overdue Payments</h3>
               <ul>
-                <li>Mohamed Ali - $500 overdue since Nov 20</li>
+                {overduePayments.length ? overduePayments.map((payment) => {
+                  const student = data.students.find((item) => item.id === payment.studentId)
+                  return <li key={payment.id}>{student?.name || 'Unknown student'} - {formatCurrency(payment.amount, data.settings?.currency)}</li>
+                }) : <li>No overdue payments</li>}
               </ul>
-              <p className="alert-count">1 overdue</p>
+              <p className="alert-count">{overduePayments.length} overdue</p>
             </Card>
 
             {/* Minors Without Guardian Card */}
             <Card className="alert-card minors">
               <h3>Minors Without Guardian</h3>
               <ul>
-                {/* Check student records for guardian info */}
-                <li>No minors without guardian on record</li>
+                {minorsWithoutGuardian.length ? minorsWithoutGuardian.map((student) => <li key={student.id}>{student.name}</li>) : <li>No minors without a guardian</li>}
               </ul>
-              <p className="alert-count">0 at risk</p>
+              <p className="alert-count">{minorsWithoutGuardian.length} at risk</p>
             </Card>
 
             {/* Missing Waivers Card */}
             <Card className="alert-card waivers">
               <h3>Missing Waivers</h3>
               <ul>
-                <li>All students have current waivers</li>
+                <li>Waiver tracking is not configured</li>
               </ul>
-              <p className="alert-count">0 missing</p>
+              <p className="alert-count">Review student records</p>
             </Card>
 
             {/* Follow-up Leads Card */}
             <Card className="alert-card leads">
               <h3>Follow-up Leads</h3>
               <ul>
-                {/* Show leads needing follow-up */}
-                <li>Ahmed El-Sayed - New - schedule trial</li>
-                <li>Mohamed Farouk - Follow-up - budget discussion</li>
+                {followUpLeads.length ? followUpLeads.map((lead) => <li key={lead.id}>{lead.name} - {lead.status}</li>) : <li>No leads need follow-up</li>}
               </ul>
-              <p className="alert-count">{stats.leadsCount} leads pending</p>
+              <p className="alert-count">{followUpLeads.length} leads pending</p>
             </Card>
 
             {/* Unresolved Incidents Card */}
             <Card className="alert-card incidents">
               <h3>Unresolved Incidents</h3>
               <ul>
-                <li>Equipment Issue - net replacement pending</li>
+                {unresolvedIncidents.length ? unresolvedIncidents.map((incident) => <li key={incident.id}>{incident.title} - {incident.status}</li>) : <li>No unresolved incidents</li>}
               </ul>
-              <p className="alert-count">1 unresolved</p>
+              <p className="alert-count">{unresolvedIncidents.length} unresolved</p>
             </Card>
 
             {/* Pellet Stock Alert Card */}
@@ -129,7 +131,7 @@ export default function Dashboard() {
               <h3>Pellet Stock</h3>
               <p>
                 Current: {stats.pelletStock} pieces
-                {stats.pelletAlert === 'low' && ' (<span className="text-warning">Restock needed</span>)'}
+                {stats.pelletAlert === 'low' && <span className="text-warning"> (Restock needed)</span>}
               </p>
             </Card>
           </div>

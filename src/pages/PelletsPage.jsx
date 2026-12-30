@@ -8,6 +8,7 @@ import {
   Button, Input, Select,
   Badge, Alert
 } from '../components/common'
+import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 
 export default function PelletsPage() {
   const { data, setData } = useData()
@@ -73,7 +74,7 @@ export default function PelletsPage() {
   }
 
   // Calculate total stock and low stock alerts
-  const totalStock = data.pellets.reduce((sum, p) => sum + parseInt(p.quantity) || 0, 0)
+  const totalStock = data.pellets.reduce((sum, p) => sum + (Number(p.currentStock ?? p.quantity) || 0), 0)
   const lowStockItems = data.pellets.filter(p =>
     parseInt(p.quantity) <= parseInt(p.minStock)
   )
@@ -222,6 +223,12 @@ export default function PelletsPage() {
           </Table>
         </div>
       </div>
+        <ConfirmDialog
+          open={showDeleteConfirm}
+          message="This record will be removed from this browser."
+          onConfirm={confirmDelete}
+          onCancel={() => { setShowDeleteConfirm(false); setDeleteId(null) }}
+        />
     </section>
   )
 }

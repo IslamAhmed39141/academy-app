@@ -8,6 +8,7 @@ export default function Input({ type, placeholder, value, onChange, required, ..
       value={value}
       onChange={onChange}
       required={required}
+      min={type === 'number' ? 0 : undefined}
       className="input"
       {...props}
     />

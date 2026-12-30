@@ -13,7 +13,9 @@ const initialData = {
     primaryColor: '#1e3a5f',
     secondaryColor: '#e53e3e',
     accentColor: '#38a169',
-    currency: 'USD',
+    currency: 'EGP',
+    membershipDuration: '3',
+    packagePrices: { Premium: 500, Standard: 350, Trial: 100 },
     taxRate: 0.05,
     createdAt: new Date(),
   },
@@ -432,13 +434,26 @@ export function calculateSessionsRemaining(student, data = initialData) {
  */
 export function calculateBalance(student, data = initialData) {
   const studentPayments = data.payments.filter(p => p.studentId === student.id)
-  const totalPaid = studentPayments.reduce((sum, p) => sum + (p.status === 'Paid' ? p.amount : 0), 0)
+  const totalPaid = studentPayments.reduce((sum, p) => sum + (p.status === 'Paid' ? (Number(p.amount) || 0) : 0), 0)
   // Premium = 1500, Standard = 1000, Trial = 200 per month
-  const pkgMonths = 3 // default 3 months
-  const pkgPrices = { Premium: 500, Standard: 350, Trial: 100 }
-  const monthlyPrice = pkgPrices[student.package] || 350
+  const pkgMonths = Math.max(1, Number(data.settings?.membershipDuration) || 3)
+  const pkgPrices = { Premium: 500, Standard: 350, Trial: 100, ...data.settings?.packagePrices }
+  const monthlyPrice = Number(pkgPrices[student.package]) || 350
   const expected = monthlyPrice * pkgMonths
   return Math.max(0, expected - totalPaid)
+}
+
+export function formatCurrency(amount, currency = 'EGP') {
+  const safeAmount = Number.isFinite(Number(amount)) ? Number(amount) : 0
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 2,
+    }).format(safeAmount)
+  } catch {
+    return `${currency} ${safeAmount.toLocaleString('en-US')}`
+  }
 }
 
 /**
@@ -513,12 +528,12 @@ export function getDashboardStats(data = initialData) {
   // Total collected from paid payments
   const totalCollected = payments
     .filter(p => p.status === 'Paid')
-    .reduce((sum, p) => sum + p.amount, 0)
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
 
   // Total pending/overdue
   const totalPending = payments
     .filter(p => p.status !== 'Paid')
-    .reduce((sum, p) => sum + p.amount, 0)
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
 
   // Attendance rate: attended / total sessions possible
   const totalSessionAttendance = attendance.length
@@ -528,21 +543,15 @@ export function getDashboardStats(data = initialData) {
     : 0
 
   // Net revenue: collected - expenses
-  const totalExpenses = data.expenses.reduce((sum, e) => sum + e.amount, 0)
+  const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
   const netRevenue = totalCollected - totalExpenses
 
   // Pellet stock
-  const totalPelletStock = pellets.reduce((sum, p) => sum + p.currentStock, 0)
+  const totalPelletStock = pellets.reduce((sum, p) => sum + (Number(p.currentStock ?? p.quantity) || 0), 0)
   const pelletAlert = totalPelletStock < (pellets[0]?.minimumStock || 100) ? 'low' : 'ok'
 
-  // Upcoming sessions count (next 7 days from now)
-  const today = new Date()
-  const upcomingSessions = data.schedule.filter(s => {
-    const [hours, minutes] = s.time.split(':').map(Number)
-    const sessionDate = new Date()
-    // Simplified: count all sessions as upcoming for prototype
-    return true
-  }).length
+  // Weekly schedules repeat; show the number of configured weekly sessions.
+  const upcomingSessions = data.schedule.length
 
   return {
     activeStudents,
@@ -552,15 +561,17 @@ export function getDashboardStats(data = initialData) {
     presentCount,
     totalSessionAttendance,
     totalExpenses,
-    incidentsCount: data.incidents.length,
-    leadsCount: data.leads.filter(lead => lead.status === 'New' || lead.status === 'Pending').length,
+    incidentsCount: data.incidents.filter(incident => incident.status !== 'Resolved').length,
+    leadsCount: data.leads.filter(lead => ['New', 'Pending', 'Follow-up'].includes(lead.status)).length,
     netRevenue,
     pelletStock: totalPelletStock,
     pelletAlert,
     upcomingSessions,
     totalStudents: students.length,
     totalSessions: data.schedule.length,
-    collectionRate: students.length > 0 ? Math.round((totalCollected / (students.length * 500)) * 100) : 0, // simplified
+    collectionRate: totalCollected + totalPending > 0
+      ? Math.round((totalCollected / (totalCollected + totalPending)) * 100)
+      : 0,
   }
 }
 
@@ -611,8 +622,6 @@ export function saveData(data) {
   try {
     const serialized = JSON.stringify(data)
     localStorage.setItem(STORAGE_KEY, serialized)
-    // Update the in-memory initialData reference
-    Object.assign(initialData, data)
     return true
   } catch (error) {
     console.error('Failed to save data to LocalStorage', error)
@@ -623,7 +632,6 @@ export function saveData(data) {
 export function resetData() {
   try {
     localStorage.removeItem(STORAGE_KEY)
-    Object.assign(initialData, JSON.parse(JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'))))
     return true
   } catch (error) {
     console.error('Failed to reset data', error)

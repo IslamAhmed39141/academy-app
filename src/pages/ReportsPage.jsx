@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useData } from '../hooks/useData'
 import {
-  getMonthlyReport, getDashboardStats, calculateDueByToday, calculateBalance
+  getMonthlyReport, getDashboardStats, calculateDueByToday, calculateBalance, formatCurrency
 } from '../data/academyData'
 import {
   Card, Table,
@@ -27,6 +27,7 @@ export default function ReportsPage() {
   })
   const [showFilters, setShowFilters] = useState(false)
   const [appliedFilter, setAppliedFilter] = useState({ startDate: '', endDate: '' })
+  const [filterError, setFilterError] = useState('')
   const filteredPayments = data.payments.filter((payment) => {
     const paymentDate = new Date(payment.paymentDate || payment.date)
     if (Number.isNaN(paymentDate.getTime())) return false
@@ -37,8 +38,35 @@ export default function ReportsPage() {
 
   const handleApplyFilters = (e) => {
     e.preventDefault()
+    if (form.startDate && form.endDate && form.startDate > form.endDate) {
+      setFilterError('Start date must be on or before the end date.')
+      return
+    }
+    setFilterError('')
     setAppliedFilter(form)
     setShowFilters(false)
+  }
+
+  const exportPayments = () => {
+    const escape = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`
+    const rows = [
+      ['Student', 'Amount', 'Currency', 'Date', 'Method', 'Status'],
+      ...filteredPayments.map((payment) => [
+        data.students.find((student) => student.id === payment.studentId)?.name || 'N/A',
+        payment.amount,
+        data.settings?.currency || 'EGP',
+        payment.paymentDate || payment.date,
+        payment.method,
+        payment.status,
+      ]),
+    ]
+    const csv = `\uFEFF${rows.map((row) => row.map(escape).join(',')).join('\r\n')}`
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `academy-payments-${new Date().toISOString().slice(0, 10)}.csv`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   return (
@@ -46,6 +74,7 @@ export default function ReportsPage() {
       <div className="reports-container">
         <h1>Reports</h1>
         <div className="toolbar">
+          <Button type="button" onClick={exportPayments}>Export Payments CSV</Button>
           <Button type="button" onClick={() => setShowFilters(true)}>
             Filter Report
           </Button>
@@ -57,6 +86,7 @@ export default function ReportsPage() {
             <div className="form-card">
               <h2>Filter Report</h2>
               <form onSubmit={handleApplyFilters}>
+                {filterError && <p className="form-error" role="alert">{filterError}</p>}
                 <Input
                   type="date"
                   placeholder="Start Date"
@@ -105,7 +135,7 @@ export default function ReportsPage() {
                 <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               </svg>
               <div>
-                <div className="stat-value">{stats.totalCollected.toLocaleString()} EGP</div>
+                <div className="stat-value">{formatCurrency(stats.totalCollected, data.settings?.currency)}</div>
                 <div className="stat-label">Total Collected</div>
               </div>
             </div>
@@ -116,7 +146,7 @@ export default function ReportsPage() {
                 <path d="M13 2L3 6V14a6 6 0 0 0 6 6h6a6 6 0 0 0 6-2V6l-7-4z"></path>
               </svg>
               <div>
-                <div className="stat-value">{stats.totalPending.toLocaleString()} EGP</div>
+                <div className="stat-value">{formatCurrency(stats.totalPending, data.settings?.currency)}</div>
                 <div className="stat-label">Total Pending</div>
               </div>
             </div>
@@ -141,7 +171,7 @@ export default function ReportsPage() {
                 <line x1="14" y1="2" x2="14" y2="6"></line>
               </svg>
               <div>
-                <div className="stat-value">{stats.netRevenue.toLocaleString()} EGP</div>
+                <div className="stat-value">{formatCurrency(stats.netRevenue, data.settings?.currency)}</div>
                 <div className="stat-label">Net Revenue</div>
               </div>
             </div>
@@ -177,7 +207,7 @@ export default function ReportsPage() {
             </div>
             <div className="report-card">
               <h3>Total Revenue</h3>
-              <div className="report-value">{monthlyReport.totalCollected.toLocaleString()} EGP</div>
+              <div className="report-value">{formatCurrency(monthlyReport.totalCollected, data.settings?.currency)}</div>
             </div>
           </div>
         </div>
@@ -201,7 +231,7 @@ export default function ReportsPage() {
                       <span>{data.students.find(s => s.id === due.studentId)?.name || 'N/A'}</span>
                     </td>
                     <td>
-                      <span>{due.amount} EGP</span>
+                      <span>{formatCurrency(due.amount, data.settings?.currency)}</span>
                     </td>
                     <td>
                       <span>{new Date(due.dueDate).toLocaleDateString()}</span>
@@ -235,7 +265,7 @@ export default function ReportsPage() {
                       <span>{data.students.find(s => s.id === payment.studentId)?.name || 'N/A'}</span>
                     </td>
                     <td>
-                      <span>{payment.amount} EGP</span>
+                      <span>{formatCurrency(payment.amount, data.settings?.currency)}</span>
                     </td>
                     <td>
                       <span>{new Date(payment.paymentDate || payment.date).toLocaleDateString()}</span>

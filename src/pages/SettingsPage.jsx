@@ -22,7 +22,8 @@ export default function SettingsPage() {
     currency: 'EGP',
     openingHours: '9:00 AM - 9:00 PM',
     emergencyContact: '',
-    membershipDuration: '12',
+    membershipDuration: '3',
+    packagePrices: { Premium: 500, Standard: 350, Trial: 100 },
     autoRenew: 'true',
     notificationEmail: 'true',
     smsNotifications: 'false'
@@ -43,7 +44,19 @@ export default function SettingsPage() {
   }
   const confirmReset = () => {
     setForm({ ...defaultSettings })
+    setData({ ...data, settings: { ...defaultSettings } })
     setShowResetConfirm(false)
+    setShowForm(false)
+  }
+
+  const exportBackup = () => {
+    const backup = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(backup)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `academy-backup-${new Date().toISOString().slice(0, 10)}.json`
+    link.click()
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -51,6 +64,7 @@ export default function SettingsPage() {
       <div className="settings-container">
         <h1>Academy Settings</h1>
         <div className="toolbar">
+          <Button type="button" onClick={exportBackup}>Download Data Backup</Button>
           <Button
             className="btn-add"
             onClick={() => {
@@ -60,6 +74,13 @@ export default function SettingsPage() {
           >
             Edit Settings
           </Button>
+        </div>
+
+        <div className="settings-summary" aria-live="polite">
+          <div><span>Academy</span><strong>{data.settings?.academyName || defaultSettings.academyName}</strong></div>
+          <div><span>Currency</span><strong>{data.settings?.currency || defaultSettings.currency}</strong></div>
+          <div><span>Opening Hours</span><strong>{data.settings?.openingHours || defaultSettings.openingHours}</strong></div>
+          <div><span>Contact</span><strong>{data.settings?.phone || data.settings?.email || 'Not configured'}</strong></div>
         </div>
 
         {/* Form Modal */}
@@ -126,6 +147,30 @@ export default function SettingsPage() {
                   value={form.membershipDuration}
                   onChange={(e) => setForm({ ...form, membershipDuration: e.target.value })}
                   min="1"
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder={`Standard Monthly Price (${form.currency})`}
+                  value={form.packagePrices?.Standard ?? 350}
+                  onChange={(e) => setForm({ ...form, packagePrices: { ...form.packagePrices, Standard: e.target.value } })}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder={`Premium Monthly Price (${form.currency})`}
+                  value={form.packagePrices?.Premium ?? 500}
+                  onChange={(e) => setForm({ ...form, packagePrices: { ...form.packagePrices, Premium: e.target.value } })}
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder={`Trial Monthly Price (${form.currency})`}
+                  value={form.packagePrices?.Trial ?? 100}
+                  onChange={(e) => setForm({ ...form, packagePrices: { ...form.packagePrices, Trial: e.target.value } })}
                 />
                 <Select
                   value={form.autoRenew}

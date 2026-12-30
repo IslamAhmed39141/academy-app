@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useData } from '../hooks/useData'
 import {
-  generateId
+  generateId, formatCurrency
 } from '../data/academyData'
 import {
   Card, Table,
   Button, Input, Select,
   Badge
 } from '../components/common'
+import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 
 export default function ExpensesPage() {
   const { data, setData } = useData()
@@ -84,7 +85,7 @@ export default function ExpensesPage() {
   }
 
   const totalExpenses = data.expenses
-    .reduce((sum, e) => sum + parseFloat(e.amount) || 0, 0)
+    .reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
 
   return (
     <section className="expenses-page">
@@ -110,7 +111,7 @@ export default function ExpensesPage() {
                 </Select>
                 <Input
                   type="number"
-                  placeholder="Amount (EGP)"
+                  placeholder={`Amount (${data.settings?.currency || 'EGP'})`}
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, amount: e.target.value })}
                   required
@@ -179,7 +180,7 @@ export default function ExpensesPage() {
               <line x1="10" y1="2" x2="10" y2="6"></line>
               <line x1="14" y1="2" x2="14" y2="6"></line>
             </svg>
-            <span>{totalExpenses.toLocaleString()} EGP</span>
+            <span>{formatCurrency(totalExpenses, data.settings?.currency)}</span>
           </div>
         </div>
 
@@ -206,7 +207,7 @@ export default function ExpensesPage() {
                     </Badge>
                   </td>
                   <td>
-                    <span>{expense.amount} EGP</span>
+                    <span>{formatCurrency(expense.amount, data.settings?.currency)}</span>
                   </td>
                   <td>
                     <span>{new Date(expense.date).toLocaleDateString()}</span>
@@ -246,6 +247,12 @@ export default function ExpensesPage() {
           </Table>
         </div>
       </div>
+        <ConfirmDialog
+          open={showDeleteConfirm}
+          message="This record will be removed from this browser."
+          onConfirm={confirmDelete}
+          onCancel={() => { setShowDeleteConfirm(false); setDeleteId(null) }}
+        />
     </section>
   )
 }

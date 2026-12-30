@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { useData } from '../hooks/useData'
 import {
   calculateAge, calculateBalance, calculatePaymentStatus,
-  getStudentAlerts, generateId
+  getStudentAlerts, generateId, formatCurrency
 } from '../data/academyData'
 import {
   Card, Table,
   Button, Input, Select,
   Badge, Alert
 } from '../components/common'
+import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 
 export default function StudentsPage() {
   const { data, setData } = useData()
@@ -255,7 +256,7 @@ export default function StudentsPage() {
                     </Badge>
                   </td>
                   <td>
-                    <span>${calculateBalance(student).toLocaleString()}</span>
+                    <span>{formatCurrency(calculateBalance(student, data), data.settings?.currency)}</span>
                   </td>
                   <td>
                     <div className="action-buttons">
@@ -315,6 +316,12 @@ export default function StudentsPage() {
           </div>
         </div>
       </div>
+        <ConfirmDialog
+          open={showDeleteConfirm}
+          message="This record will be removed from this browser."
+          onConfirm={confirmDelete}
+          onCancel={() => { setShowDeleteConfirm(false); setDeleteId(null) }}
+        />
     </section>
   )
 }
